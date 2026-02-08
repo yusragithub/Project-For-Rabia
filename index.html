@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Proposal</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffb3ba, #ffdfba);
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            transition: background-color 1s ease;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #e91e63;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #c2185b;
+            font-weight: 600;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: 600;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #yesBtn {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            color: white;
+        }
+
+        #noBtn {
+            background: linear-gradient(45deg, #f44336, #e57373);
+            color: white;
+            transition: all 0.5s ease;
+        }
+
+        .celebration {
+            background-color: black;
+            color: white;
+            text-align: center;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .final-message {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3em;
+            color: #e91e63;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1.5s ease-out;
+            text-align: center;
+        }
+
+        .final-image {
+            max-width: 300px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body id="body">
+    <h1 id="question">Rabia, will you be my Valentine?</h1>
+    <div class="message" id="message"></div>
+    <div class="buttons">
+        <button id="yesBtn">Yes! ♥️🫶🏻</button>
+        <button id="noBtn">No</button>
+    </div>
+
+    <!-- Confetti canvas (loaded via CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const message = document.getElementById('message');
+        const body = document.getElementById('body');
+        const question = document.getElementById('question');
+
+        // List of escalating messages for when "No" is clicked (expanded to ~30)
+        const noMessages = [
+            "No?",
+            "Wait, are you sure?",
+            "Really?",
+            "Try Again",
+            "You sure?",
+            "Haha nice try",
+            "Come on, say yes!",
+            "Don't be shy!",
+            "I promise it'll be fun!",
+            "Last chance!",
+            "Okay, fine... but think about it!",
+            "Pwease?",
+            "Just kidding, say yes!",
+            "You're breaking my heart!",
+            "One more try?",
+            "I believe in you!",
+            "Think of the chocolates!",
+            "Romantic dinners await!",
+            "Say yes for the flowers!",
+            "Adventure awaits!",
+            "Love is calling!",
+            "Don't make me beg!",
+            "You're my everything!",
+            "Final plea: Yes?",
+            "I won't give up!",
+            "Heart emoji overload!",
+            "Sparkles and magic!",
+            "Dreamy dates incoming!",
+            "Cute puppies approve!",
+            "Unicorns say yes!",
+            "Victory is yours!"
+        ];
+        let messageIndex = 0;
+
+        // Function to animate the "No" button to a random position
+        function moveNoButton() {
+            // Random position within the viewport
+            const randomX = Math.random() * (window.innerWidth - 150);
+            const randomY = Math.random() * (window.innerHeight - 100);
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            noBtn.style.position = 'absolute';
+
+            // Update button text
+            noBtn.textContent = noMessages[messageIndex % noMessages.length];
+            messageIndex++;
+        }
+
+        // Event listener for "No" button
+        noBtn.addEventListener('click', function () {
+            if (messageIndex === 0) {
+                // First click: Move to corner and show message
+                moveNoButton();
+                message.textContent = "Wait, are you sure?";
+            } else {
+                // Subsequent clicks: Clear message and move button
+                message.textContent = "";
+                moveNoButton();
+            }
+        });
+
+        // Event listener for "Yes" button
+        yesBtn.addEventListener('click', function () {
+            // Hide elements
+            noBtn.style.display = 'none';
+            yesBtn.style.display = 'none';
+            question.style.display = 'none';
+            message.style.display = 'none';
+
+            // Change to black background for celebration
+            body.classList.add('celebration');
+            body.innerHTML = ''; // Clear content for pure animation
+
+            // Trigger intense confetti and fireworks
+            confetti({
+                particleCount: 200,
+                spread: 160,
+                origin: { y: 0.6 }
+            });
+            setTimeout(() => {
+                confetti({
+                    particleCount: 100,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 100,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+            }, 500);
+            setTimeout(() => {
+                confetti({
+                    particleCount: 150,
+                    spread: 100,
+                    origin: { y: 0 }
+                });
+            }, 1000);
+
+            // After 4 seconds, transition to final message and image
+            setTimeout(() => {
+                body.classList.remove('celebration');
+                body.style.background = 'linear-gradient(135deg, #ffb3ba, #ffdfba)';
+                body.innerHTML = '<div class="final-message">YAYYYYY ♥️🫶🏻🥳🎉<br>I knew you would say yes!! 😘</div><img src="pic.jpeg" alt="Celebration Image" class="final-image"><div class="final-message">You just made my day! 😭🫶🏻</div>';
+            }, 4000);
+        });
+    </script>
+</body>
+
+</html>
